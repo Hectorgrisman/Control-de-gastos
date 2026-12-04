@@ -87,7 +87,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">Billetera USDT / USD</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">Presupuesto BCV • Ahorro USDT</span>
                 </div>
                 <h1 class="text-xl font-bold tracking-tight truncate">Control de Gastos</h1>
             </div>
@@ -115,11 +115,11 @@
             <div class="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-zinc-100 dark:border-zinc-800/80">
                 <div class="min-w-0">
                     <span class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                        Tope / Disponible USD
+                        Tope / Disponible BCV
                     </span>
                     <div class="flex items-baseline gap-1 mt-0.5">
                         <span id="ui-total-limit" class="text-lg font-extrabold text-zinc-900 dark:text-white tabular-nums whitespace-nowrap">$260.00</span>
-                        <span class="text-[11px] font-semibold text-zinc-400">USDT</span>
+                        <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">BCV</span>
                     </div>
                 </div>
                 <button onclick="openLimitModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700/80 border border-zinc-200/70 dark:border-zinc-700/70 text-xs font-bold text-zinc-800 dark:text-zinc-200 active:scale-95 transition whitespace-nowrap">
@@ -128,42 +128,67 @@
                 </button>
             </div>
 
-            <!-- Monto Principal: Libre para el resto del mes -->
-            <div class="flex items-end justify-between gap-2 mb-3.5">
+            <!-- Saldo Principal Libre para el Resto del Mes -->
+            <div class="flex items-end justify-between gap-2 mb-3">
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-0.5">Libre para el resto del mes</p>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="ui-free-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-500 tabular-nums whitespace-nowrap">$0.00</span>
-                        <span class="text-xs font-bold text-zinc-400">USD</span>
-                    </div>
+                    <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Libre para el resto del mes (BCV)</span>
+                    <p id="ui-free-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-500 tabular-nums mt-0.5 truncate">$190.00</p>
                 </div>
-                <span id="ui-percent-used" class="shrink-0 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 tabular-nums whitespace-nowrap">
-                    0% usado
+                <span id="ui-percent-used" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums">
+                    27% asignado
                 </span>
             </div>
 
-            <!-- Barra de Progreso Apilada (Fijos + Variables vs Libre) -->
+            <!-- Barra de Progreso Apilada (Fijos + Ahorros + Variables vs Libre) -->
             <div class="mb-3.5">
-                <div class="w-full h-3.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden flex p-0.5">
+                <div class="w-full h-3.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden flex p-0.5 gap-0.5">
                     <!-- Segmento Gastos Fijos -->
                     <div id="bar-fixed" style="width: 26%" class="h-full bg-indigo-500 rounded-l-full transition-all duration-500" title="Gastos Fijos"></div>
+                    <!-- Segmento Cuotas Cashea del Mes -->
+                    <div id="bar-cashea" style="width: 0%" class="h-full bg-yellow-400 transition-all duration-500" title="Cuotas Cashea del mes"></div>
+                    <!-- Segmento Ahorros Apartados -->
+                    <div id="bar-savings" style="width: 0%" class="h-full bg-amber-500 transition-all duration-500" title="Ahorros Apartados"></div>
                     <!-- Segmento Gastos Variables -->
-                    <div id="bar-variable" style="width: 15%" class="h-full bg-emerald-500 transition-all duration-500" title="Gastos del día a día"></div>
+                    <div id="bar-variable" style="width: 15%" class="h-full bg-emerald-500 rounded-r-full transition-all duration-500" title="Gastos del día a día"></div>
                 </div>
             </div>
 
-            <!-- Desglose Rápido (Fijos Comprometidos vs Gastado Variables) -->
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+            <!-- Desglose Rápido (Fijos, Cashea, Ahorro y Diario) -->
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
                 <!-- Botón Acceso a Gastos Fijos -->
                 <button onclick="openModal('modal-fixed')" class="flex items-center justify-between gap-1.5 p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 active:scale-98 transition text-left min-w-0">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
-                            <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300 truncate">Gastos Fijos</span>
+                            <span class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 truncate">Gastos Fijos</span>
                         </div>
                         <p id="ui-fixed-total" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 tabular-nums whitespace-nowrap">$70.00</p>
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                </button>
+
+                <!-- Botón Acceso a Cashea / Cuotas -->
+                <button onclick="openModal('modal-cashea')" class="flex items-center justify-between gap-1.5 p-2.5 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 active:scale-98 transition text-left min-w-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-yellow-400 shrink-0"></span>
+                            <span class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 truncate">Cashea (Mes)</span>
+                        </div>
+                        <p id="ui-cashea-total" class="text-sm font-bold text-yellow-600 dark:text-yellow-400 mt-0.5 tabular-nums whitespace-nowrap">$0.00</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-yellow-500 shrink-0"></i>
+                </button>
+
+                <!-- Botón Acceso a Ahorros / Apartado -->
+                <button onclick="openModal('modal-savings')" class="flex items-center justify-between gap-1.5 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 active:scale-98 transition text-left min-w-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                            <span class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 truncate">Ahorro USDT</span>
+                        </div>
+                        <p id="ui-savings-total" class="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums whitespace-nowrap">0.00 USDT</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 shrink-0"></i>
                 </button>
 
                 <!-- Resumen Gastos Variables del Mes -->
@@ -171,7 +196,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span id="dot-variable" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                            <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300 truncate">Día a día</span>
+                            <span class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 truncate">Gasto Diario</span>
                         </div>
                         <p id="ui-variable-total" class="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 tabular-nums whitespace-nowrap">$0.00</p>
                     </div>
@@ -179,16 +204,21 @@
             </div>
         </section>
 
-        <!-- Selector de Mes y Resumen por Rubros -->
+        <!-- Selector de Mes, Calendario y Resumen por Rubros -->
         <section class="mb-4">
-            <div class="flex items-center justify-between mb-2.5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="calendar" class="w-4 h-4 text-zinc-400"></i>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="calendar" class="w-4 h-4 text-zinc-400 shrink-0"></i>
                     <input type="month" id="month-selector" onchange="renderAll()" class="bg-transparent text-sm font-bold text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer">
                 </div>
-                <button onclick="openModal('modal-categories')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 active:scale-95 transition">
-                    <i data-lucide="tags" class="w-3.5 h-3.5"></i> Rubros
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openCalendarModal()" class="text-xs font-semibold text-yellow-700 dark:text-yellow-400 flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/25 active:scale-95 transition">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Calendario
+                    </button>
+                    <button onclick="openModal('modal-categories')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 active:scale-95 transition">
+                        <i data-lucide="tags" class="w-3.5 h-3.5"></i> Rubros
+                    </button>
+                </div>
             </div>
 
             <!-- Tarjetas horizontales de resumen por categoría -->
@@ -244,9 +274,9 @@
             <form id="form-expense" onsubmit="saveExpense(event)" class="space-y-4">
                 <input type="hidden" id="expense-id">
                 
-                <!-- Monto Grande en USD -->
+                <!-- Monto Grande en USD BCV -->
                 <div class="bg-zinc-100 dark:bg-zinc-800/80 p-4 rounded-2xl text-center">
-                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Monto en Dólares (USD / USDT)</label>
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Monto en Dólares ($ BCV)</label>
                     <div class="flex items-center justify-center gap-1">
                         <span class="text-3xl font-bold text-emerald-500">$</span>
                         <input type="number" id="expense-amount" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal"
@@ -289,8 +319,8 @@
         <div onclick="closeModal('modal-limit')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
         <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800">
             <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
-            <h3 class="text-lg font-bold mb-1">Disponible / Tope del Mes</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Ajústalo cuando cambie la tasa del dólar o recibas un ingreso extra en USDT.</p>
+            <h3 class="text-lg font-bold mb-1">Disponible / Sueldo ($ BCV)</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Monto base mensual en dólares BCV (ej. $260 BCV) o ingresos extras.</p>
             
             <form onsubmit="saveLimit(event)" class="space-y-4">
                 <div class="bg-zinc-100 dark:bg-zinc-800/80 p-4 rounded-2xl text-center">
@@ -334,26 +364,320 @@
                 </div>
             </div>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3 shrink-0">
-                Se descuentan automáticamente de tu disponible para que sepas cuánto tienes realmente libre. Marca el check cuando ya los pagues.
+                Estos compromisos se restan automáticamente de tu disponible BCV (ej. línea Digitel, internet, suscripciones).
             </p>
 
-            <!-- Lista de Gastos Fijos -->
-            <div id="fixed-list" class="space-y-2 overflow-y-auto flex-1 pr-1 mb-4">
+            <!-- Lista de gastos fijos -->
+            <div id="fixed-list" class="space-y-2 overflow-y-auto flex-1 pr-1 mb-3">
                 <!-- Se llena dinámicamente -->
             </div>
 
-            <!-- Formulario agregar nuevo gasto fijo -->
-            <form onsubmit="addFixedExpense(event)" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 shrink-0">
-                <div class="flex gap-2">
-                    <input type="text" id="new-fixed-name" placeholder="Ej. Fibra óptica, Gym..." required
-                        class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <input type="number" id="new-fixed-amount" step="0.01" min="0.1" placeholder="$ Monto" required inputmode="decimal"
-                        class="w-24 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-bold text-sm active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
+            <!-- Agregar nuevo gasto fijo -->
+            <form onsubmit="addFixedExpense(event)" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex gap-2 shrink-0">
+                <input type="text" id="new-fixed-name" placeholder="Ej. Línea Digitel" required
+                    class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <input type="number" id="new-fixed-amount" step="0.01" min="0.01" placeholder="$ BCV" required inputmode="decimal"
+                    class="w-24 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs active:scale-98 shrink-0">
+                    Añadir
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3B. MODAL: AHORROS / APARTADO DEL MES (BCV -> USDT) -->
+    <div id="modal-savings" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-savings')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 max-h-[88vh] flex flex-col">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex justify-between items-center mb-1 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                        <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                    </span>
+                    <h3 class="text-lg font-bold">Ahorros en USDT</h3>
+                </div>
+                <button onclick="closeModal('modal-savings')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3 shrink-0">
+                Anota cuántos <strong>USDT</strong> guardaste y cuánto te costaron en <strong>$ BCV</strong>: se descuenta el costo BCV de tu sueldo y se acumulan los USDT netos.
+            </p>
+
+            <!-- Resumen de Meta y Apartado Actual -->
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 mb-3 shrink-0">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300/80">Ahorrado este mes</span>
+                        <div class="flex items-baseline gap-1.5">
+                            <p id="modal-savings-current" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0.00 USDT</p>
+                            <span id="modal-savings-bcv-spent" class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">($0.00 BCV del sueldo)</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <label for="input-savings-goal" class="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1">Meta (USDT)</label>
+                        <div class="flex items-center justify-end gap-1">
+                            <input type="number" id="input-savings-goal" step="1" min="0" placeholder="30" inputmode="decimal" onchange="updateSavingsGoal()"
+                                class="w-20 px-2 py-1 rounded-lg bg-white/80 dark:bg-zinc-800 border border-amber-500/30 text-right text-sm font-bold focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+                <!-- Barra de progreso hacia la meta de ahorro -->
+                <div id="savings-goal-progress-wrap" class="hidden">
+                    <div class="w-full h-2 bg-amber-500/20 rounded-full overflow-hidden mb-1">
+                        <div id="savings-goal-bar" style="width: 0%" class="h-full bg-amber-400 rounded-full transition-all duration-300"></div>
+                    </div>
+                    <p id="savings-goal-label" class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 text-right">0% de la meta</p>
+                </div>
+            </div>
+
+            <!-- Botón para abrir/cerrar formulario de movimiento de ahorro -->
+            <button type="button" id="btn-toggle-savings-form" onclick="toggleSavingsForm()" class="w-full py-2.5 px-4 mb-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="btn-toggle-savings-label">Agregar movimiento de ahorro</span>
+            </button>
+
+            <!-- Panel colapsable para registrar aporte o retiro -->
+            <div id="savings-form-drawer" class="hidden pb-3 mb-2.5 border-b border-zinc-200 dark:border-zinc-800 shrink-0 space-y-2.5">
+                <!-- Selector de Origen: Del sueldo BCV vs Dinero Extra -->
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1">¿De dónde sale este movimiento?</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" id="src-btn-budget" onclick="setSavingsSource('budget')" class="py-2 px-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold text-center transition">
+                            💵 Del sueldo BCV
+                        </button>
+                        <button type="button" id="src-btn-extra" onclick="setSavingsSource('extra')" class="py-2 px-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-bold text-center transition">
+                            ✨ Dinero extra (no resta)
+                        </button>
+                    </div>
+                    <input type="hidden" id="savings-source" value="budget">
+                </div>
+
+                <!-- Calculadora opcional por tasas BCV / USDT (solo aplica si sale del sueldo BCV) -->
+                <details id="savings-rate-calc" class="rounded-xl bg-zinc-100/80 dark:bg-zinc-800/60 px-3 py-2 text-xs">
+                    <summary class="font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer select-none flex items-center justify-between">
+                        <span>🧮 Calcular costo BCV según tasas del día</span>
+                        <span class="text-[10px] text-amber-500 font-bold">Opcional</span>
+                    </summary>
+                    <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-700/70">
+                        <div>
+                            <label class="block text-[10px] text-zinc-500 mb-0.5">Tasa BCV (Bs/$)</label>
+                            <input type="number" id="rate-bcv" step="0.01" min="0" placeholder="Ej. 64.50" inputmode="decimal" oninput="recalcBcvFromRates()"
+                                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-xs font-bold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-500 mb-0.5">Tasa USDT (Bs/USDT)</label>
+                            <input type="number" id="rate-usdt" step="0.01" min="0" placeholder="Ej. 78.00" inputmode="decimal" oninput="recalcBcvFromRates()"
+                                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-xs font-bold focus:outline-none">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Formulario de aporte o retiro con monto USDT y costo BCV opcional -->
+                <form onsubmit="submitSavingsMove(event)" class="space-y-2">
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <select id="savings-move-type" onchange="syncBcvWithUsdt(true)" class="col-span-4 px-2 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold focus:outline-none">
+                            <option value="deposit">+ Ahorrar USDT</option>
+                            <option value="withdraw">- Retirar USDT</option>
+                        </select>
+                        <div id="savings-usdt-col" class="col-span-4 relative">
+                            <input type="number" id="savings-move-usdt" step="0.01" min="0.01" placeholder="USDT" required inputmode="decimal" oninput="syncBcvWithUsdt(false)"
+                                class="w-full px-2.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm font-extrabold text-amber-600 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <span class="block text-[9px] text-zinc-400 mt-0.5 pl-1">Monto USDT</span>
+                        </div>
+                        <div id="savings-bcv-col" class="col-span-4 relative">
+                            <input type="number" id="savings-move-bcv" step="0.01" min="0" placeholder="$ BCV" required inputmode="decimal"
+                                class="w-full px-2.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="block text-[9px] text-zinc-400 mt-0.5 pl-1">Costo $ BCV</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="savings-move-note" placeholder="Nota (ej. Bono extra, Binance)"
+                            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs active:scale-98 transition shrink-0">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Historial de movimientos de ahorro del mes -->
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-300">Movimientos de ahorro del mes</span>
+                <span id="savings-tx-count" class="text-[11px] text-zinc-400">0</span>
+            </div>
+            <div id="savings-list" class="space-y-2 overflow-y-auto flex-1 pr-1">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3C. MODAL: CASHEA Y CUOTAS QUINCENALES -->
+    <div id="modal-cashea" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-cashea')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 max-h-[88vh] flex flex-col">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex justify-between items-center mb-1 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-yellow-400/20 text-yellow-500 flex items-center justify-center font-extrabold text-sm">C</span>
+                    <h3 class="text-lg font-bold">Cashea / Cuotas</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="closeModal('modal-cashea'); openCalendarModal();" class="px-2.5 py-1 rounded-lg bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 text-[11px] font-bold flex items-center gap-1 active:scale-95">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Ver fechas
+                    </button>
+                    <button onclick="closeModal('modal-cashea')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3 shrink-0">
+                Las cuotas que caen dentro del mes seleccionado se restan automáticamente de tu disponible para saber si puedes afrontar la compra.
+            </p>
+
+            <!-- Resumen Cashea del Mes -->
+            <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-yellow-500/10 border border-yellow-500/25 mb-3 shrink-0">
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-yellow-700 dark:text-yellow-300/80">Cuotas este mes</span>
+                    <p id="modal-cashea-month-total" class="text-xl font-extrabold text-yellow-600 dark:text-yellow-400 tabular-nums">$0.00</p>
+                </div>
+                <div class="text-right">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Deuda total restante</span>
+                    <p id="modal-cashea-remaining-all" class="text-xl font-extrabold text-zinc-800 dark:text-zinc-200 tabular-nums">$0.00</p>
+                </div>
+            </div>
+
+            <!-- Botón desplegable para registrar o simular compra -->
+            <button type="button" onclick="toggleCasheaForm()" class="w-full py-2.5 px-4 mb-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="btn-toggle-cashea-label">Registrar / Simular compra Cashea</span>
+            </button>
+
+            <!-- Formulario colapsable de compra Cashea -->
+            <form id="cashea-form-drawer" onsubmit="saveCasheaPurchase(event)" class="hidden pb-3 mb-2.5 border-b border-zinc-200 dark:border-zinc-800 shrink-0 space-y-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-semibold text-zinc-500 mb-0.5">Tienda o producto</label>
+                        <input type="text" id="cashea-title" placeholder="Ej. Zapatos, Farmatodo..." required
+                            class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-zinc-500 mb-0.5">Fecha compra</label>
+                        <input type="date" id="cashea-date" required onchange="updateCasheaPreview()"
+                            class="w-full px-2 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-zinc-500 mb-0.5">Total ($ BCV)</label>
+                        <input type="number" id="cashea-total" step="0.01" min="1" placeholder="20.00" required inputmode="decimal" oninput="updateCasheaPreview()"
+                            class="w-full px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-zinc-500 mb-0.5">Inicial ($ BCV)</label>
+                        <input type="number" id="cashea-down" step="0.01" min="0" placeholder="10.00" required inputmode="decimal" oninput="updateCasheaPreview()"
+                            class="w-full px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-zinc-500 mb-0.5">Cuotas (c/14d)</label>
+                        <select id="cashea-count" onchange="updateCasheaPreview()" class="w-full px-2 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold focus:outline-none">
+                            <option value="2">2 cuotas</option>
+                            <option value="3" selected>3 cuotas</option>
+                            <option value="4">4 cuotas</option>
+                            <option value="6">6 cuotas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vista previa / Simulador de impacto en el mes -->
+                <div id="cashea-preview-box" class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500 dark:text-zinc-400">Cada cuota (cada 14 días):</span>
+                        <span id="cashea-prev-installment" class="font-extrabold text-yellow-600 dark:text-yellow-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500 dark:text-zinc-400">Impacto en este mes (cuotas):</span>
+                        <span id="cashea-prev-thismonth" class="font-bold">$0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500 dark:text-zinc-400">Tu saldo libre quedaría en:</span>
+                        <span id="cashea-prev-free" class="font-extrabold text-emerald-500">$0.00</span>
+                    </div>
+                    <p id="cashea-prev-dates" class="text-[10px] text-zinc-400 pt-1 border-t border-zinc-200/70 dark:border-zinc-700/70">Fechas: —</p>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
+                    <input type="checkbox" id="cashea-log-down" checked class="rounded accent-yellow-400 w-4 h-4">
+                    <span>Registrar también la inicial como gasto de hoy</span>
+                </label>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold text-xs active:scale-98 transition">
+                    Guardar Compra en Cashea
+                </button>
             </form>
+
+            <!-- Lista de compras activas en Cashea y sus cuotas -->
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-300">Compras y cuotas programadas</span>
+                <span id="cashea-active-count" class="text-[11px] text-zinc-400">0</span>
+            </div>
+            <div id="cashea-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D. MODAL: CALENDARIO MENSUAL (GASTOS DIARIOS + CUOTAS CASHEA) -->
+    <div id="modal-calendar" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-calendar')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 max-h-[90vh] flex flex-col">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex justify-between items-center mb-2 shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold">Calendario del Mes</h3>
+                    <p id="cal-month-title" class="text-xs text-zinc-500 dark:text-zinc-400 capitalize">Diciembre 2026</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="shiftCalendarMonth(-1)" aria-label="Mes anterior" class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 active:scale-95">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="shiftCalendarMonth(1)" aria-label="Mes siguiente" class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 active:scale-95">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeModal('modal-calendar')" class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Leyenda rápida -->
+            <div class="flex items-center gap-4 text-[11px] text-zinc-500 dark:text-zinc-400 mb-2.5 shrink-0">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Gasto del día</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Cuota Cashea</span>
+            </div>
+
+            <!-- Encabezado días de la semana -->
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-400 mb-1 shrink-0">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+
+            <!-- Cuadrícula del calendario -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 mb-3 shrink-0">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Detalle del día seleccionado -->
+            <div class="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 overflow-y-auto flex-1 pr-1">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="cal-selected-date-label" class="text-xs font-bold text-zinc-700 dark:text-zinc-200">Selecciona un día</span>
+                    <span id="cal-selected-day-total" class="text-xs font-extrabold text-emerald-500"></span>
+                </div>
+                <div id="cal-day-details" class="space-y-2">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
         </div>
     </div>
 
@@ -508,6 +832,9 @@
         // Estado inicial por defecto
         const defaultState = {
             monthlyLimit: 260.00,
+            savingsGoal: 30.00,
+            lastRateBcv: '',
+            lastRateUsdt: '',
             categories: [
                 { id: 'cat_comida', name: 'Comida', emoji: '🍔', color: 'amber' },
                 { id: 'cat_compras', name: 'Compras', emoji: '🛍️', color: 'sky' },
@@ -515,35 +842,74 @@
             ],
             fixedExpenses: [
                 { id: 'fix_1', name: 'Internet / Fibra', amount: 35.00, paid: false },
-                { id: 'fix_2', name: 'Plan Celular / Datos', amount: 15.00, paid: true },
+                { id: 'fix_2', name: 'Línea Digitel', amount: 15.00, paid: true },
                 { id: 'fix_3', name: 'Suscripciones / Varios', amount: 20.00, paid: false }
             ],
+            casheaPurchases: [],
+            savingsMovements: [],
             expenses: []
         };
 
-        let appState = loadState();
-        let activeFilterCategory = 'ALL';
+        // Normalizar y migrar estado guardado para compatibilidad con versiones anteriores
+        function normalizeState(data) {
+            if (!data || typeof data !== 'object') {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
 
-        // Mapa de estilos Tailwind por color de categoría
-        const colorStyles = {
-            emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30' },
-            amber:   { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-400',     border: 'border-amber-500/30' },
-            rose:    { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-400',       border: 'border-rose-500/30' },
-            sky:     { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-400',         border: 'border-sky-500/30' },
-            purple:  { bg: 'bg-purple-500/15',  text: 'text-purple-600 dark:text-purple-400',   border: 'border-purple-500/30' }
-        };
+            const rawMovements = Array.isArray(data.savingsMovements) ? data.savingsMovements : [];
+            const normalizedMovements = rawMovements.map((m, idx) => {
+                const amt = Number(m.amount || 0);
+                const usdtAmount = typeof m.usdtAmount === 'number' ? m.usdtAmount : amt;
+                const bcvAmount = typeof m.bcvAmount === 'number' ? m.bcvAmount : amt;
+                return {
+                    id: m.id || ('sav_mig_' + idx),
+                    type: m.type === 'withdraw' ? 'withdraw' : 'deposit',
+                    source: m.source === 'extra' ? 'extra' : 'budget',
+                    amount: amt,
+                    usdtAmount,
+                    bcvAmount,
+                    note: m.note || (m.type === 'withdraw' ? 'Retiro de USDT' : 'Ahorro USDT'),
+                    date: m.date || new Date().toISOString().split('T')[0]
+                };
+            });
 
-        // Cargar estado desde LocalStorage
+            return {
+                monthlyLimit: typeof data.monthlyLimit === 'number' && !isNaN(data.monthlyLimit) ? data.monthlyLimit : defaultState.monthlyLimit,
+                savingsGoal: typeof data.savingsGoal === 'number' && !isNaN(data.savingsGoal) ? data.savingsGoal : defaultState.savingsGoal,
+                lastRateBcv: data.lastRateBcv || '',
+                lastRateUsdt: data.lastRateUsdt || '',
+                categories: Array.isArray(data.categories) && data.categories.length > 0 ? data.categories : JSON.parse(JSON.stringify(defaultState.categories)),
+                fixedExpenses: Array.isArray(data.fixedExpenses) ? data.fixedExpenses : [],
+                casheaPurchases: Array.isArray(data.casheaPurchases) ? data.casheaPurchases : [],
+                savingsMovements: normalizedMovements,
+                expenses: Array.isArray(data.expenses) ? data.expenses : []
+            };
+        }
+
+        // Cargar estado desde LocalStorage de forma segura
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(defaultState));
-                return JSON.parse(raw);
+                return normalizeState(JSON.parse(raw));
             } catch (e) {
-                console.error("Error cargando datos:", e);
                 return JSON.parse(JSON.stringify(defaultState));
             }
         }
+
+        // Estado global en memoria, filtro activo y día seleccionado en calendario
+        let appState = loadState();
+        let activeFilterCategory = 'ALL';
+        let selectedCalendarDate = new Date().toISOString().split('T')[0];
+
+        // Paleta de colores por categoría
+        const colorStyles = {
+            emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400' },
+            amber:   { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-400' },
+            rose:    { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-400' },
+            sky:     { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-400' },
+            purple:  { bg: 'bg-purple-500/15',  text: 'text-purple-600 dark:text-purple-400' }
+        };
 
         // Guardar estado en LocalStorage
         function saveState() {
@@ -597,12 +963,55 @@
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
             if (id === 'modal-fixed') renderFixedList();
+            if (id === 'modal-cashea') renderCasheaModal();
+            if (id === 'modal-savings') renderSavingsModal();
             if (id === 'modal-categories') renderCategoriesManage();
             lucide.createIcons();
         }
 
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
+        }
+
+        // Obtener todas las cuotas de Cashea que caen en un mes específico ("YYYY-MM")
+        function getMonthCasheaInstallments(selectedMonth) {
+            const list = [];
+            (appState.casheaPurchases || []).forEach(purchase => {
+                (purchase.installments || []).forEach((inst, idx) => {
+                    if (inst.dueDate && inst.dueDate.startsWith(selectedMonth)) {
+                        list.push({
+                            purchaseId: purchase.id,
+                            title: purchase.title,
+                            installmentNumber: idx + 1,
+                            totalInstallments: purchase.installments.length,
+                            id: inst.id,
+                            dueDate: inst.dueDate,
+                            amount: Number(inst.amount || 0),
+                            paid: Boolean(inst.paid)
+                        });
+                    }
+                });
+            });
+            return list.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        }
+
+        // Obtener ahorro neto apartado en un mes específico: devuelve { usdt, bcv }
+        function getMonthSavingsSummary(selectedMonth) {
+            return (appState.savingsMovements || [])
+                .filter(m => m.date.startsWith(selectedMonth))
+                .reduce((acc, m) => {
+                    const sign = m.type === 'withdraw' ? -1 : 1;
+                    const usdt = typeof m.usdtAmount === 'number' ? m.usdtAmount : Number(m.amount || 0);
+                    const bcv = m.source === 'extra' ? 0 : (typeof m.bcvAmount === 'number' ? m.bcvAmount : Number(m.amount || 0));
+                    acc.usdt += sign * usdt;
+                    acc.bcv += sign * bcv;
+                    return acc;
+                }, { usdt: 0, bcv: 0 });
+        }
+
+        // Formatear monto en USDT
+        function formatUSDT(num) {
+            return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USDT';
         }
 
         // ==========================================
@@ -612,19 +1021,24 @@
             const selectedMonth = document.getElementById('month-selector').value; // "YYYY-MM"
             
             // Filtrar gastos variables del mes seleccionado
-            const monthExpenses = appState.expenses
-                .filter(exp => exp.date.startsWith(selectedMonth))
-                .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id.localeCompare(a.id));
+            const monthExpenses = appState.expenses.filter(e => e.date && e.date.startsWith(selectedMonth));
 
-            // Totales
+            // Totales (Disponible, Fijos, Cashea del mes y Variables en $ BCV; Ahorro muestra USDT neto y descuenta su costo en $ BCV)
             const totalLimit = Number(appState.monthlyLimit) || 0;
             const totalFixed = appState.fixedExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const monthCasheaList = getMonthCasheaInstallments(selectedMonth);
+            const totalCasheaMonth = monthCasheaList.reduce((sum, inst) => sum + Number(inst.amount), 0);
+            const savingsSummary = getMonthSavingsSummary(selectedMonth);
+            const totalSavingsUsdt = Math.max(0, savingsSummary.usdt);
+            const totalSavingsBcv = Math.max(0, savingsSummary.bcv);
             const totalVariable = monthExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
-            const freeBalance = totalLimit - totalFixed - totalVariable;
+            const freeBalance = totalLimit - totalFixed - totalCasheaMonth - totalSavingsBcv - totalVariable;
 
             // Actualizar Textos de Cabecera
             document.getElementById('ui-total-limit').textContent = formatUSD(totalLimit);
             document.getElementById('ui-fixed-total').textContent = formatUSD(totalFixed);
+            document.getElementById('ui-cashea-total').textContent = formatUSD(totalCasheaMonth);
+            document.getElementById('ui-savings-total').textContent = formatUSDT(totalSavingsUsdt);
             document.getElementById('ui-variable-total').textContent = formatUSD(totalVariable);
             
             const freeEl = document.getElementById('ui-free-balance');
@@ -652,14 +1066,18 @@
                 barVar.classList.add('bg-emerald-500');
             }
 
-            // Porcentajes de barra de progreso
+            // Porcentajes de barra de progreso (Fijos BCV + Cashea BCV + Ahorros costo BCV + Variables BCV)
             const fixedPct = totalLimit > 0 ? Math.min(100, (totalFixed / totalLimit) * 100) : 0;
-            const varPct = totalLimit > 0 ? Math.min(100 - fixedPct, (totalVariable / totalLimit) * 100) : 0;
-            const totalUsedPct = totalLimit > 0 ? Math.round(((totalFixed + totalVariable) / totalLimit) * 100) : 0;
+            const casheaPct = totalLimit > 0 ? Math.min(Math.max(0, 100 - fixedPct), (totalCasheaMonth / totalLimit) * 100) : 0;
+            const savingsPct = totalLimit > 0 ? Math.min(Math.max(0, 100 - fixedPct - casheaPct), (totalSavingsBcv / totalLimit) * 100) : 0;
+            const varPct = totalLimit > 0 ? Math.min(Math.max(0, 100 - fixedPct - casheaPct - savingsPct), (totalVariable / totalLimit) * 100) : 0;
+            const totalUsedPct = totalLimit > 0 ? Math.round(((totalFixed + totalCasheaMonth + totalSavingsBcv + totalVariable) / totalLimit) * 100) : 0;
 
             document.getElementById('bar-fixed').style.width = `${fixedPct}%`;
+            document.getElementById('bar-cashea').style.width = `${casheaPct}%`;
+            document.getElementById('bar-savings').style.width = `${savingsPct}%`;
             document.getElementById('bar-variable').style.width = `${varPct}%`;
-            document.getElementById('ui-percent-used').textContent = `${totalUsedPct}% usado`;
+            document.getElementById('ui-percent-used').textContent = `${totalUsedPct}% asignado`;
 
             renderCategorySummary(monthExpenses);
             renderCategoryFilters();
@@ -764,54 +1182,51 @@
         }
 
         // ==========================================
-        // GESTIÓN DE GASTOS VARIABLES
+        // CRUD DE GASTOS VARIABLES
         // ==========================================
-        function openExpenseModal(expenseId = null) {
+        function openExpenseModal(editId = null) {
             const form = document.getElementById('form-expense');
             form.reset();
-            
-            // Renderizar selector visual de categorías
+            document.getElementById('expense-id').value = '';
+
+            // Renderizar botones táctiles de categoría
             const grid = document.getElementById('expense-category-grid');
             grid.innerHTML = appState.categories.map(cat => `
                 <button type="button" onclick="selectExpenseCategory('${cat.id}')" data-cat-btn="${cat.id}"
-                    class="cat-select-btn flex flex-col items-center justify-center p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 transition active:scale-95">
-                    <span class="text-xl mb-0.5">${cat.emoji}</span>
-                    <span class="text-xs font-semibold truncate max-w-full">${cat.name}</span>
+                    class="cat-select-btn flex flex-col items-center justify-center p-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-xs font-bold transition active:scale-95">
+                    <span class="text-lg mb-0.5">${cat.emoji}</span>
+                    <span class="truncate max-w-full">${escapeHTML(cat.name)}</span>
                 </button>
             `).join('');
 
-            if (expenseId) {
-                const exp = appState.expenses.find(e => e.id === expenseId);
-                if (exp) {
-                    document.getElementById('expense-modal-title').textContent = 'Editar Gasto ($)';
-                    document.getElementById('expense-id').value = exp.id;
-                    document.getElementById('expense-amount').value = exp.amount;
-                    document.getElementById('expense-note').value = exp.note;
-                    document.getElementById('expense-date').value = exp.date;
-                    selectExpenseCategory(exp.categoryId);
-                }
+            if (editId) {
+                const exp = appState.expenses.find(e => e.id === editId);
+                if (!exp) return;
+                document.getElementById('expense-modal-title').textContent = 'Editar Gasto ($ BCV)';
+                document.getElementById('expense-id').value = exp.id;
+                document.getElementById('expense-amount').value = exp.amount;
+                document.getElementById('expense-note').value = exp.note;
+                document.getElementById('expense-date').value = exp.date;
+                selectExpenseCategory(exp.categoryId);
             } else {
-                document.getElementById('expense-modal-title').textContent = 'Nuevo Gasto ($)';
-                document.getElementById('expense-id').value = '';
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('expense-date').value = today;
-                if (appState.categories.length > 0) {
-                    selectExpenseCategory(appState.categories[0].id);
-                }
+                document.getElementById('expense-modal-title').textContent = 'Nuevo Gasto ($ BCV)';
+                document.getElementById('expense-date').value = getDateForSelectedMonth();
+                const defaultCat = activeFilterCategory !== 'ALL' ? activeFilterCategory : appState.categories[0]?.id;
+                if (defaultCat) selectExpenseCategory(defaultCat);
             }
 
             openModal('modal-expense');
-            setTimeout(() => document.getElementById('expense-amount').focus(), 150);
+            setTimeout(() => document.getElementById('expense-amount').focus(), 120);
         }
 
         function selectExpenseCategory(catId) {
             document.getElementById('expense-category').value = catId;
             document.querySelectorAll('.cat-select-btn').forEach(btn => {
-                if (btn.dataset.catBtn === catId) {
-                    btn.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-500/10');
-                } else {
-                    btn.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-500/10');
-                }
+                const isSelected = btn.getAttribute('data-cat-btn') === catId;
+                btn.classList.toggle('border-emerald-500', isSelected);
+                btn.classList.toggle('bg-emerald-500/15', isSelected);
+                btn.classList.toggle('text-emerald-600', isSelected);
+                btn.classList.toggle('dark:text-emerald-400', isSelected);
             });
         }
 
@@ -819,18 +1234,18 @@
             e.preventDefault();
             const id = document.getElementById('expense-id').value;
             const amount = parseFloat(document.getElementById('expense-amount').value);
-            const categoryId = document.getElementById('expense-category').value;
+            const categoryId = document.getElementById('expense-category').value || appState.categories[0]?.id;
             const note = document.getElementById('expense-note').value.trim();
             const date = document.getElementById('expense-date').value;
 
-            if (!amount || amount <= 0 || !categoryId) return;
+            if (isNaN(amount) || amount <= 0 || !note || !date) return;
 
             if (id) {
-                const idx = appState.expenses.findIndex(item => item.id === id);
+                const idx = appState.expenses.findIndex(x => x.id === id);
                 if (idx !== -1) {
-                    appState.expenses[idx] = { id, amount, categoryId, note, date };
-                    showToast("✅ Gasto actualizado");
+                    appState.expenses[idx] = { ...appState.expenses[idx], amount, categoryId, note, date };
                 }
+                showToast("✏️ Gasto actualizado");
             } else {
                 appState.expenses.push({
                     id: 'exp_' + Date.now(),
@@ -839,7 +1254,7 @@
                     note,
                     date
                 });
-                showToast("✅ Gasto registrado");
+                showToast(`✅ -${formatUSD(amount)} registrado`);
             }
 
             saveState();
@@ -855,10 +1270,10 @@
         }
 
         // ==========================================
-        // GESTIÓN DE DISPONIBLE / LÍMITE DINÁMICO
+        // GESTIÓN DE TOPE / DISPONIBLE DINÁMICO
         // ==========================================
         function openLimitModal() {
-            document.getElementById('input-limit').value = appState.monthlyLimit;
+            document.getElementById('input-limit').value = Number(appState.monthlyLimit || 0).toFixed(2);
             openModal('modal-limit');
         }
 
@@ -876,34 +1291,31 @@
             saveState();
             closeModal('modal-limit');
             renderAll();
-            showToast("💰 Disponible actualizado");
+            showToast("💵 Disponible BCV actualizado");
         }
 
         // ==========================================
         // GESTIÓN DE GASTOS FIJOS MENSUALES
         // ==========================================
         function renderFixedList() {
-            const container = document.getElementById('fixed-list');
-            if (appState.fixedExpenses.length === 0) {
-                container.innerHTML = `<p class="text-xs text-center text-zinc-400 py-6">No tienes gastos fijos configurados.</p>`;
+            const listEl = document.getElementById('fixed-list');
+            if (!appState.fixedExpenses || appState.fixedExpenses.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-zinc-400 py-5">No tienes gastos fijos registrados aún.</p>`;
                 return;
             }
 
-            container.innerHTML = appState.fixedExpenses.map(item => `
+            listEl.innerHTML = appState.fixedExpenses.map(item => `
                 <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/70">
-                    <button type="button" onclick="toggleFixedPaid('${item.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
-                        <div class="w-5 h-5 rounded-md flex items-center justify-center border ${item.paid ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-zinc-400 dark:border-zinc-600'}">
-                            ${item.paid ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold truncate ${item.paid ? 'line-through text-zinc-400' : ''}">${escapeHTML(item.name)}</p>
-                            <span class="text-[11px] ${item.paid ? 'text-emerald-500 font-semibold' : 'text-zinc-400'}">${item.paid ? 'Pagado este mes' : 'Pendiente por pagar'}</span>
-                        </div>
+                    <button type="button" onclick="toggleFixedPaid('${item.id}')" class="flex items-center gap-2.5 min-w-0 text-left flex-1">
+                        <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${item.paid ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-zinc-400 dark:border-zinc-600'}">
+                            ${item.paid ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                        </span>
+                        <span class="text-xs font-bold truncate ${item.paid ? 'line-through text-zinc-400' : ''}">${escapeHTML(item.name)}</span>
                     </button>
-                    <div class="flex items-center gap-2 ml-2">
-                        <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${formatUSD(item.amount)}</span>
-                        <button type="button" onclick="deleteFixed('${item.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <div class="flex items-center gap-2 shrink-0 ml-2">
+                        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">${formatUSD(item.amount)}</span>
+                        <button type="button" onclick="deleteFixedExpense('${item.id}')" aria-label="Eliminar gasto fijo" class="p-1 text-zinc-400 hover:text-rose-500">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 </div>
@@ -913,24 +1325,26 @@
 
         function toggleFixedPaid(id) {
             const item = appState.fixedExpenses.find(f => f.id === id);
-            if (item) {
-                item.paid = !item.paid;
-                saveState();
-                renderFixedList();
-            }
+            if (!item) return;
+            item.paid = !item.paid;
+            saveState();
+            renderFixedList();
+            showToast(item.paid ? "✅ Pago fijo marcado" : "↩️ Marcado como pendiente");
         }
 
         function resetFixedChecks() {
-            appState.fixedExpenses.forEach(item => item.paid = false);
+            appState.fixedExpenses.forEach(f => { f.paid = false; });
             saveState();
             renderFixedList();
-            showToast("🔄 Pagos fijos reiniciados");
+            showToast("🔄 Pagos fijos reiniciados para el nuevo mes");
         }
 
         function addFixedExpense(e) {
             e.preventDefault();
-            const name = document.getElementById('new-fixed-name').value.trim();
-            const amount = parseFloat(document.getElementById('new-fixed-amount').value);
+            const nameInput = document.getElementById('new-fixed-name');
+            const amountInput = document.getElementById('new-fixed-amount');
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
             if (!name || isNaN(amount) || amount <= 0) return;
 
             appState.fixedExpenses.push({
@@ -940,19 +1354,580 @@
                 paid: false
             });
 
-            document.getElementById('new-fixed-name').value = '';
-            document.getElementById('new-fixed-amount').value = '';
+            nameInput.value = '';
+            amountInput.value = '';
             saveState();
             renderFixedList();
             renderAll();
             showToast("📌 Gasto fijo agregado");
         }
 
-        function deleteFixed(id) {
+        function deleteFixedExpense(id) {
             appState.fixedExpenses = appState.fixedExpenses.filter(f => f.id !== id);
             saveState();
             renderFixedList();
             renderAll();
+            showToast("🗑️ Gasto fijo eliminado");
+        }
+
+        // ==========================================
+        // GESTIÓN DE AHORROS / APARTADO DEL MES (BCV -> USDT)
+        // ==========================================
+        function renderSavingsModal() {
+            const selectedMonth = document.getElementById('month-selector').value;
+            const summary = getMonthSavingsSummary(selectedMonth);
+            const currentUsdt = Math.max(0, summary.usdt);
+            const currentBcv = Math.max(0, summary.bcv);
+            const goal = Number(appState.savingsGoal) || 0;
+
+            document.getElementById('modal-savings-current').textContent = formatUSDT(currentUsdt);
+            document.getElementById('modal-savings-bcv-spent').textContent = `(${formatUSD(currentBcv)} BCV del sueldo)`;
+            document.getElementById('input-savings-goal').value = goal > 0 ? goal : '';
+
+            // Restaurar últimas tasas usadas si existen
+            const rateBcvInput = document.getElementById('rate-bcv');
+            const rateUsdtInput = document.getElementById('rate-usdt');
+            if (!rateBcvInput.value && appState.lastRateBcv) rateBcvInput.value = appState.lastRateBcv;
+            if (!rateUsdtInput.value && appState.lastRateUsdt) rateUsdtInput.value = appState.lastRateUsdt;
+
+            const progressWrap = document.getElementById('savings-goal-progress-wrap');
+            if (goal > 0) {
+                progressWrap.classList.remove('hidden');
+                const pct = Math.min(100, Math.round((currentUsdt / goal) * 100));
+                document.getElementById('savings-goal-bar').style.width = `${pct}%`;
+                document.getElementById('savings-goal-label').textContent = `${pct}% de la meta (${formatUSDT(goal)})`;
+            } else {
+                progressWrap.classList.add('hidden');
+            }
+
+            const monthMoves = (appState.savingsMovements || [])
+                .filter(m => m.date.startsWith(selectedMonth))
+                .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id.localeCompare(a.id));
+
+            document.getElementById('savings-tx-count').textContent = `${monthMoves.length} mov.`;
+            const listEl = document.getElementById('savings-list');
+
+            if (monthMoves.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-zinc-400 py-5">Aún no has apartado ahorros este mes. Anota cuántos USDT compraste y su costo en $ BCV.</p>`;
+            } else {
+                listEl.innerHTML = monthMoves.map(m => {
+                    const isWithdraw = m.type === 'withdraw';
+                    const isExtra = m.source === 'extra';
+                    const usdtVal = typeof m.usdtAmount === 'number' ? m.usdtAmount : Number(m.amount || 0);
+                    const bcvVal = isExtra ? 0 : (typeof m.bcvAmount === 'number' ? m.bcvAmount : Number(m.amount || 0));
+                    const dateObj = new Date(m.date + 'T12:00:00');
+                    const formattedDate = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+                    const subDetail = isExtra
+                        ? `${formattedDate} • ✨ Dinero extra (sin descuento)`
+                        : `${formattedDate} • ${isWithdraw ? 'Devuelto' : 'Costo'}: ${formatUSD(bcvVal)} BCV`;
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/70">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl ${isWithdraw ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500'} flex items-center justify-center text-xs font-extrabold shrink-0">
+                                    ${isWithdraw ? '−' : '+'}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold truncate">${escapeHTML(m.note || (isWithdraw ? 'Retiro de USDT' : 'Ahorro USDT'))}</p>
+                                    <span class="text-[11px] text-zinc-400">${subDetail}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 ml-2">
+                                <span class="text-xs font-extrabold tabular-nums ${isWithdraw ? 'text-rose-500' : 'text-amber-500'}">
+                                    ${isWithdraw ? '-' : '+'}${formatUSDT(usdtVal)}
+                                </span>
+                                <button type="button" onclick="deleteSavingsMove('${m.id}')" class="p-1 text-zinc-400 hover:text-rose-500">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleSavingsForm(forceState = null) {
+            const drawer = document.getElementById('savings-form-drawer');
+            const label = document.getElementById('btn-toggle-savings-label');
+            const shouldOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+            label.textContent = shouldOpen ? 'Ocultar formulario' : 'Agregar movimiento de ahorro';
+        }
+
+        function setSavingsSource(source) {
+            document.getElementById('savings-source').value = source;
+            const isExtra = source === 'extra';
+
+            const btnBudget = document.getElementById('src-btn-budget');
+            const btnExtra = document.getElementById('src-btn-extra');
+            const rateCalc = document.getElementById('savings-rate-calc');
+            const usdtCol = document.getElementById('savings-usdt-col');
+            const bcvCol = document.getElementById('savings-bcv-col');
+            const bcvInput = document.getElementById('savings-move-bcv');
+
+            btnBudget.className = !isExtra
+                ? 'py-2 px-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold text-center transition'
+                : 'py-2 px-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-bold text-center transition';
+
+            btnExtra.className = isExtra
+                ? 'py-2 px-2.5 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold text-center transition'
+                : 'py-2 px-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-bold text-center transition';
+
+            rateCalc.classList.toggle('hidden', isExtra);
+            bcvCol.classList.toggle('hidden', isExtra);
+            bcvInput.required = !isExtra;
+
+            if (isExtra) {
+                usdtCol.classList.remove('col-span-4');
+                usdtCol.classList.add('col-span-8');
+                bcvInput.value = '0';
+            } else {
+                usdtCol.classList.remove('col-span-8');
+                usdtCol.classList.add('col-span-4');
+                if (bcvInput.value === '0') bcvInput.value = '';
+                syncBcvWithUsdt(false);
+            }
+        }
+
+        function recalcBcvFromRates() {
+            const rBcv = parseFloat(document.getElementById('rate-bcv').value);
+            const rUsdt = parseFloat(document.getElementById('rate-usdt').value);
+            appState.lastRateBcv = rBcv > 0 ? rBcv : '';
+            appState.lastRateUsdt = rUsdt > 0 ? rUsdt : '';
+            saveState();
+
+            const usdtVal = parseFloat(document.getElementById('savings-move-usdt').value);
+            if (rBcv > 0 && rUsdt > 0 && usdtVal > 0) {
+                const equivalentBcv = (usdtVal * rUsdt) / rBcv;
+                document.getElementById('savings-move-bcv').value = equivalentBcv.toFixed(2);
+            }
+        }
+
+        function syncBcvWithUsdt(forceOverwrite) {
+            const usdtInput = document.getElementById('savings-move-usdt');
+            const bcvInput = document.getElementById('savings-move-bcv');
+            const usdtVal = parseFloat(usdtInput.value);
+            const rBcv = parseFloat(document.getElementById('rate-bcv').value);
+            const rUsdt = parseFloat(document.getElementById('rate-usdt').value);
+
+            if (!usdtVal || usdtVal <= 0) return;
+
+            if (rBcv > 0 && rUsdt > 0) {
+                bcvInput.value = ((usdtVal * rUsdt) / rBcv).toFixed(2);
+            } else if (forceOverwrite || !bcvInput.value) {
+                bcvInput.value = usdtVal.toFixed(2);
+            }
+        }
+
+        function updateSavingsGoal() {
+            const val = parseFloat(document.getElementById('input-savings-goal').value);
+            appState.savingsGoal = (!isNaN(val) && val >= 0) ? val : 0;
+            saveState();
+            renderSavingsModal();
+            showToast("🎯 Meta de ahorro USDT actualizada");
+        }
+
+        function getDateForSelectedMonth() {
+            const selectedMonth = document.getElementById('month-selector').value;
+            const today = new Date().toISOString().split('T')[0];
+            return today.startsWith(selectedMonth) ? today : `${selectedMonth}-01`;
+        }
+
+        function submitSavingsMove(e) {
+            e.preventDefault();
+            const type = document.getElementById('savings-move-type').value;
+            const source = document.getElementById('savings-source').value || 'budget';
+            const isExtra = source === 'extra';
+            const usdtAmount = parseFloat(document.getElementById('savings-move-usdt').value);
+            const rawBcv = parseFloat(document.getElementById('savings-move-bcv').value);
+            const bcvAmount = isExtra ? 0 : rawBcv;
+            const noteInput = document.getElementById('savings-move-note').value.trim();
+
+            if (isNaN(usdtAmount) || usdtAmount <= 0) return;
+            if (!isExtra && (isNaN(bcvAmount) || bcvAmount <= 0)) return;
+
+            const selectedMonth = document.getElementById('month-selector').value;
+            const currentSummary = getMonthSavingsSummary(selectedMonth);
+            if (type === 'withdraw' && usdtAmount > currentSummary.usdt) {
+                showToast("⚠️ No tienes tantos USDT ahorrados este mes");
+                return;
+            }
+
+            appState.savingsMovements.push({
+                id: 'sav_' + Date.now(),
+                type,
+                source,
+                amount: bcvAmount,
+                usdtAmount,
+                bcvAmount,
+                note: noteInput || (isExtra ? 'Ahorro extra en USDT' : (type === 'withdraw' ? 'Retiro de USDT' : 'Compra de USDT')),
+                date: getDateForSelectedMonth()
+            });
+
+            document.getElementById('savings-move-usdt').value = '';
+            document.getElementById('savings-move-bcv').value = '';
+            document.getElementById('savings-move-note').value = '';
+            toggleSavingsForm(false);
+            saveState();
+            renderSavingsModal();
+            renderAll();
+
+            if (type === 'withdraw') {
+                showToast("💸 Retiro de USDT registrado");
+            } else if (isExtra) {
+                showToast(`✨ +${formatUSDT(usdtAmount)} sumados sin descontar sueldo`);
+            } else {
+                showToast(`🐷 +${formatUSDT(usdtAmount)} ahorrados (-${formatUSD(bcvAmount)} BCV)`);
+            }
+        }
+
+        function deleteSavingsMove(id) {
+            appState.savingsMovements = appState.savingsMovements.filter(m => m.id !== id);
+            saveState();
+            renderSavingsModal();
+            renderAll();
+            showToast("🗑️ Movimiento de ahorro eliminado");
+        }
+
+        // ==========================================
+        // GESTIÓN DE CASHEA / CUOTAS QUINCENALES
+        // ==========================================
+        function addDaysISO(dateStr, daysToAdd) {
+            const d = new Date(dateStr + 'T12:00:00');
+            d.setDate(d.getDate() + daysToAdd);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function buildCasheaSchedule(purchaseDate, totalAmount, downPayment, count) {
+            const remaining = Math.max(0, totalAmount - downPayment);
+            const baseInstallment = count > 0 ? Math.round((remaining / count) * 100) / 100 : 0;
+            const installments = [];
+            let allocated = 0;
+
+            for (let i = 1; i <= count; i++) {
+                const isLast = i === count;
+                const amt = isLast ? Math.max(0, Math.round((remaining - allocated) * 100) / 100) : baseInstallment;
+                allocated += amt;
+                installments.push({
+                    id: `inst_${Date.now()}_${i}`,
+                    dueDate: addDaysISO(purchaseDate, i * 14),
+                    amount: amt,
+                    paid: false
+                });
+            }
+            return installments;
+        }
+
+        function toggleCasheaForm(forceState = null) {
+            const drawer = document.getElementById('cashea-form-drawer');
+            const label = document.getElementById('btn-toggle-cashea-label');
+            const shouldOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+            label.textContent = shouldOpen ? 'Ocultar formulario' : 'Registrar / Simular compra Cashea';
+            if (shouldOpen) {
+                const dateInput = document.getElementById('cashea-date');
+                if (!dateInput.value) dateInput.value = getDateForSelectedMonth();
+                updateCasheaPreview();
+            }
+        }
+
+        function updateCasheaPreview() {
+            const purchaseDate = document.getElementById('cashea-date').value || getDateForSelectedMonth();
+            const total = parseFloat(document.getElementById('cashea-total').value) || 0;
+            const down = parseFloat(document.getElementById('cashea-down').value) || 0;
+            const count = parseInt(document.getElementById('cashea-count').value, 10) || 3;
+            const logDown = document.getElementById('cashea-log-down').checked;
+
+            const schedule = buildCasheaSchedule(purchaseDate, total, down, count);
+            const installmentAmt = schedule[0]?.amount || 0;
+            const selectedMonth = document.getElementById('month-selector').value;
+
+            const monthInstallmentsSum = schedule
+                .filter(s => s.dueDate.startsWith(selectedMonth))
+                .reduce((sum, s) => sum + s.amount, 0);
+
+            const extraDownThisMonth = (logDown && purchaseDate.startsWith(selectedMonth)) ? down : 0;
+            const totalImpactThisMonth = monthInstallmentsSum + extraDownThisMonth;
+
+            // Calcular saldo libre actual y cómo quedaría
+            const totalLimit = Number(appState.monthlyLimit) || 0;
+            const totalFixed = appState.fixedExpenses.reduce((s, x) => s + Number(x.amount), 0);
+            const totalCashea = getMonthCasheaInstallments(selectedMonth).reduce((s, x) => s + Number(x.amount), 0);
+            const totalSavBcv = Math.max(0, getMonthSavingsSummary(selectedMonth).bcv);
+            const totalVar = appState.expenses.filter(e => e.date.startsWith(selectedMonth)).reduce((s, x) => s + Number(x.amount), 0);
+            const currentFree = totalLimit - totalFixed - totalCashea - totalSavBcv - totalVar;
+            const projectedFree = currentFree - totalImpactThisMonth;
+
+            document.getElementById('cashea-prev-installment').textContent = formatUSD(installmentAmt);
+            document.getElementById('cashea-prev-thismonth').textContent = `${formatUSD(monthInstallmentsSum)} cuotas` + (extraDownThisMonth > 0 ? ` + ${formatUSD(extraDownThisMonth)} inicial` : '');
+            const freeEl = document.getElementById('cashea-prev-free');
+            freeEl.textContent = formatUSD(projectedFree);
+            freeEl.className = projectedFree < 0 ? 'font-extrabold text-rose-500' : 'font-extrabold text-emerald-500';
+
+            const datesText = schedule.map((s, idx) => {
+                const d = new Date(s.dueDate + 'T12:00:00');
+                return `C${idx + 1}: ${d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`;
+            }).join(' • ');
+            document.getElementById('cashea-prev-dates').textContent = datesText ? `Fechas: ${datesText}` : 'Fechas: —';
+        }
+
+        function saveCasheaPurchase(e) {
+            e.preventDefault();
+            const title = document.getElementById('cashea-title').value.trim();
+            const purchaseDate = document.getElementById('cashea-date').value;
+            const total = parseFloat(document.getElementById('cashea-total').value);
+            const down = parseFloat(document.getElementById('cashea-down').value) || 0;
+            const count = parseInt(document.getElementById('cashea-count').value, 10) || 3;
+            const logDown = document.getElementById('cashea-log-down').checked;
+
+            if (!title || !purchaseDate || isNaN(total) || total <= 0) return;
+
+            const installments = buildCasheaSchedule(purchaseDate, total, down, count);
+            appState.casheaPurchases.push({
+                id: 'csh_' + Date.now(),
+                title,
+                purchaseDate,
+                totalAmount: total,
+                downPayment: down,
+                installments
+            });
+
+            if (logDown && down > 0) {
+                const comprasCat = appState.categories.find(c => c.id === 'cat_compras')?.id || appState.categories[0]?.id;
+                appState.expenses.push({
+                    id: 'exp_' + (Date.now() + 1),
+                    amount: down,
+                    categoryId: comprasCat,
+                    note: `Inicial Cashea: ${title}`,
+                    date: purchaseDate
+                });
+            }
+
+            document.getElementById('cashea-title').value = '';
+            document.getElementById('cashea-total').value = '';
+            document.getElementById('cashea-down').value = '';
+            toggleCasheaForm(false);
+            saveState();
+            renderCasheaModal();
+            renderAll();
+            showToast("🛍️ Compra Cashea programada");
+        }
+
+        function toggleCasheaInstallmentPaid(purchaseId, instId) {
+            const purchase = (appState.casheaPurchases || []).find(p => p.id === purchaseId);
+            if (!purchase) return;
+            const inst = (purchase.installments || []).find(i => i.id === instId);
+            if (!inst) return;
+            inst.paid = !inst.paid;
+            saveState();
+            renderCasheaModal();
+            renderAll();
+            showToast(inst.paid ? "✅ Cuota Cashea marcada pagada" : "↩️ Cuota marcada pendiente");
+        }
+
+        function deleteCasheaPurchase(purchaseId) {
+            appState.casheaPurchases = (appState.casheaPurchases || []).filter(p => p.id !== purchaseId);
+            saveState();
+            renderCasheaModal();
+            renderAll();
+            showToast("🗑️ Compra Cashea eliminada");
+        }
+
+        function renderCasheaModal() {
+            const selectedMonth = document.getElementById('month-selector').value;
+            const monthInsts = getMonthCasheaInstallments(selectedMonth);
+            const monthSum = monthInsts.reduce((s, i) => s + i.amount, 0);
+
+            const remainingAll = (appState.casheaPurchases || []).reduce((sum, p) => {
+                return sum + (p.installments || []).filter(i => !i.paid).reduce((s, i) => s + Number(i.amount || 0), 0);
+            }, 0);
+
+            document.getElementById('modal-cashea-month-total').textContent = formatUSD(monthSum);
+            document.getElementById('modal-cashea-remaining-all').textContent = formatUSD(remainingAll);
+
+            const purchases = (appState.casheaPurchases || []).slice().reverse();
+            document.getElementById('cashea-active-count').textContent = `${purchases.length} compras`;
+            const listEl = document.getElementById('cashea-list');
+
+            if (purchases.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-zinc-400 py-5">No tienes compras en Cashea registradas. Usa el botón de arriba para registrar o simular una compra.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = purchases.map(p => {
+                const instHtml = (p.installments || []).map((inst, idx) => {
+                    const d = new Date(inst.dueDate + 'T12:00:00');
+                    const dLabel = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+                    const isThisMonth = inst.dueDate.startsWith(selectedMonth);
+                    return `
+                        <button type="button" onclick="toggleCasheaInstallmentPaid('${p.id}', '${inst.id}')"
+                            class="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs border transition ${inst.paid ? 'bg-zinc-200/60 dark:bg-zinc-900/60 border-transparent text-zinc-400 line-through' : (isThisMonth ? 'bg-yellow-500/15 border-yellow-500/40 text-zinc-900 dark:text-zinc-100' : 'bg-white/70 dark:bg-zinc-900/80 border-zinc-200/60 dark:border-zinc-700/60')}">
+                            <span class="flex items-center gap-1.5 font-semibold">
+                                <span class="w-4 h-4 rounded flex items-center justify-center border ${inst.paid ? 'bg-yellow-400 border-yellow-400 text-zinc-950' : 'border-zinc-400'}">
+                                    ${inst.paid ? '✓' : ''}
+                                </span>
+                                <span>Cuota ${idx + 1} • ${dLabel}</span>
+                                ${isThisMonth && !inst.paid ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-yellow-400 text-zinc-950 font-extrabold">Este mes</span>' : ''}
+                            </span>
+                            <span class="font-extrabold tabular-nums">${formatUSD(inst.amount)}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/70 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold truncate">${escapeHTML(p.title)}</p>
+                                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Total ${formatUSD(p.totalAmount)} • Inicial ${formatUSD(p.downPayment)}</p>
+                            </div>
+                            <button type="button" onclick="deleteCasheaPurchase('${p.id}')" class="p-1 text-zinc-400 hover:text-rose-500 shrink-0">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${instHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // CALENDARIO MENSUAL (GASTOS DIARIOS + CASHEA)
+        // ==========================================
+        function openCalendarModal() {
+            const selectedMonth = document.getElementById('month-selector').value;
+            if (!selectedCalendarDate.startsWith(selectedMonth)) {
+                const today = new Date().toISOString().split('T')[0];
+                selectedCalendarDate = today.startsWith(selectedMonth) ? today : `${selectedMonth}-01`;
+            }
+            renderCalendarModal();
+            openModal('modal-calendar');
+        }
+
+        function shiftCalendarMonth(delta) {
+            const input = document.getElementById('month-selector');
+            const [y, m] = input.value.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            const nextVal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            input.value = nextVal;
+            selectedCalendarDate = `${nextVal}-01`;
+            renderAll();
+            renderCalendarModal();
+        }
+
+        function selectCalendarDay(dateStr) {
+            selectedCalendarDate = dateStr;
+            renderCalendarModal();
+        }
+
+        function renderCalendarModal() {
+            const selectedMonth = document.getElementById('month-selector').value;
+            const [year, month] = selectedMonth.split('-').map(Number);
+            const monthDate = new Date(year, month - 1, 1);
+            document.getElementById('cal-month-title').textContent = monthDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+            const firstWeekday = (monthDate.getDay() + 6) % 7; // Lunes = 0 ... Domingo = 6
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            // Agrupar gastos diarios y cuotas Cashea por fecha YYYY-MM-DD
+            const dailySpentMap = {};
+            appState.expenses
+                .filter(e => e.date.startsWith(selectedMonth))
+                .forEach(e => {
+                    dailySpentMap[e.date] = (dailySpentMap[e.date] || 0) + Number(e.amount || 0);
+                });
+
+            const dailyCasheaMap = {};
+            getMonthCasheaInstallments(selectedMonth).forEach(inst => {
+                if (!dailyCasheaMap[inst.dueDate]) dailyCasheaMap[inst.dueDate] = [];
+                dailyCasheaMap[inst.dueDate].push(inst);
+            });
+
+            let cellsHtml = '';
+            for (let i = 0; i < firstWeekday; i++) {
+                cellsHtml += `<div class="h-14 rounded-xl"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${selectedMonth}-${String(day).padStart(2, '0')}`;
+                const spent = dailySpentMap[dateStr] || 0;
+                const casheaItems = dailyCasheaMap[dateStr] || [];
+                const casheaSum = casheaItems.reduce((s, x) => s + x.amount, 0);
+                const isSelected = selectedCalendarDate === dateStr;
+                const isToday = todayStr === dateStr;
+
+                cellsHtml += `
+                    <button type="button" onclick="selectCalendarDay('${dateStr}')"
+                        class="h-14 p-1 rounded-xl border flex flex-col items-center justify-between transition active:scale-95 ${isSelected ? 'border-emerald-500 bg-emerald-500/15' : (isToday ? 'border-zinc-400 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800/80' : 'border-zinc-200/60 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60')}">
+                        <span class="text-[11px] font-bold leading-none ${isToday ? 'text-emerald-500' : ''}">${day}</span>
+                        <div class="w-full flex flex-col items-center gap-0.5 leading-none">
+                            ${spent > 0 ? `<span class="text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400 truncate max-w-full">-$${Math.round(spent)}</span>` : ''}
+                            ${casheaSum > 0 ? `<span class="text-[9px] font-extrabold px-1 rounded bg-yellow-400 text-zinc-950 truncate max-w-full">C $${Math.round(casheaSum)}</span>` : ''}
+                        </div>
+                    </button>
+                `;
+            }
+
+            document.getElementById('calendar-grid').innerHTML = cellsHtml;
+            renderCalendarDayDetails(selectedCalendarDate, dailyCasheaMap[selectedCalendarDate] || []);
+        }
+
+        function renderCalendarDayDetails(dateStr, casheaItems) {
+            const dObj = new Date(dateStr + 'T12:00:00');
+            document.getElementById('cal-selected-date-label').textContent = dObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+
+            const dayExpenses = appState.expenses.filter(e => e.date === dateStr);
+            const totalSpent = dayExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+            const totalCashea = casheaItems.reduce((s, c) => s + Number(c.amount || 0), 0);
+
+            const parts = [];
+            if (totalSpent > 0) parts.push(`Gastado: ${formatUSD(totalSpent)}`);
+            if (totalCashea > 0) parts.push(`Cashea: ${formatUSD(totalCashea)}`);
+            document.getElementById('cal-selected-day-total').textContent = parts.join(' • ') || 'Sin movimientos';
+
+            const detailsEl = document.getElementById('cal-day-details');
+            if (dayExpenses.length === 0 && casheaItems.length === 0) {
+                detailsEl.innerHTML = `<p class="text-xs text-center text-zinc-400 py-4">No hay gastos diarios ni cuotas de Cashea en esta fecha.</p>`;
+                return;
+            }
+
+            const casheaHtml = casheaItems.map(c => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-yellow-500/15 border border-yellow-500/30">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-yellow-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center shrink-0">C</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHTML(c.title)} (Cuota ${c.installmentNumber}/${c.totalInstallments})</p>
+                            <span class="text-[10px] text-yellow-700 dark:text-yellow-400 font-semibold">${c.paid ? 'Pagada' : 'Cuota programada Cashea'}</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-yellow-600 dark:text-yellow-400 shrink-0 ml-2">${formatUSD(c.amount)}</span>
+                </div>
+            `).join('');
+
+            const expHtml = dayExpenses.map(exp => {
+                const cat = appState.categories.find(c => c.id === exp.categoryId) || { name: 'Otro', emoji: '📌' };
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/70">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-base shrink-0">${cat.emoji}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">${escapeHTML(exp.note)}</p>
+                                <span class="text-[10px] text-zinc-400">${cat.name}</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold shrink-0 ml-2">-${formatUSD(exp.amount)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            detailsEl.innerHTML = casheaHtml + expHtml;
         }
 
         // ==========================================
@@ -1024,21 +1999,31 @@
         }
 
         function exportCSV() {
-            const headers = ['Fecha', 'Categoria', 'Nota', 'Monto_USD'];
-            const rows = appState.expenses.map(exp => {
+            const headers = ['Fecha', 'Tipo', 'Categoria', 'Nota', 'Monto_BCV', 'Monto_USDT'];
+            const expenseRows = appState.expenses.map(exp => {
                 const cat = appState.categories.find(c => c.id === exp.categoryId)?.name || 'Sin categoria';
                 const safeNote = `"${(exp.note || '').replace(/"/g, '""')}"`;
-                return [exp.date, `"${cat}"`, safeNote, Number(exp.amount).toFixed(2)].join(',');
+                return [exp.date, '"Gasto"', `"${cat}"`, safeNote, (-Number(exp.amount)).toFixed(2), '""'].join(',');
+            });
+            const savingsRows = (appState.savingsMovements || []).map(sav => {
+                const isWithdraw = sav.type === 'withdraw';
+                const safeNote = `"${(sav.note || '').replace(/"/g, '""')}"`;
+                const bcvVal = typeof sav.bcvAmount === 'number' ? sav.bcvAmount : Number(sav.amount || 0);
+                const usdtVal = typeof sav.usdtAmount === 'number' ? sav.usdtAmount : Number(sav.amount || 0);
+                const signedBcv = isWithdraw ? bcvVal : -bcvVal;
+                const signedUsdt = isWithdraw ? -usdtVal : usdtVal;
+                return [sav.date, isWithdraw ? '"Retiro Ahorro"' : '"Ahorro USDT"', '"Ahorros"', safeNote, signedBcv.toFixed(2), signedUsdt.toFixed(2)].join(',');
             });
 
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const allRows = [...expenseRows, ...savingsRows].sort((a, b) => b.localeCompare(a));
+            const csvContent = '\uFEFF' + [headers.join(','), ...allRows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const dateTag = new Date().toISOString().split('T')[0];
 
             const a = document.createElement('a');
             a.href = url;
-            a.download = `gastos-usd-${dateTag}.csv`;
+            a.download = `gastos-y-ahorros-usd-${dateTag}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast("📊 Archivo Excel/CSV descargado");
@@ -1053,7 +2038,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (typeof parsed.monthlyLimit !== 'undefined' && Array.isArray(parsed.expenses)) {
-                        appState = parsed;
+                        appState = normalizeState(parsed);
                         saveState();
                         renderAll();
                         closeModal('modal-backup');
