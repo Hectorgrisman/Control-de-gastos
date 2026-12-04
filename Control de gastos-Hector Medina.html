@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Configuración PWA y soporte nativo para iOS / iPhone -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gastos USD">
+    <meta name="theme-color" content="#09090b" id="meta-theme-color">
+    
+    <!-- Ícono SVG embebido para pantalla de inicio de iPhone -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='260' fill='%23ffffff'%3E$%3C/text%3E%3C/svg%3E">
+    
+    <title>Control de Gastos USD / USDT</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Manejo de Safe Area de iPhone (Notch y Home Indicator) */
+        :root {
+            --sat: env(safe-area-inset-top, 20px);
+            --sab: env(safe-area-inset-bottom, 20px);
+        }
+        body {
+            padding-top: var(--sat);
+            padding-bottom: calc(var(--sab) + 84px);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* Ocultar barra de scroll horizontal en filtros */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animaciones suaves estilo iOS */
+        .modal-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .modal-sheet {
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+            padding-bottom: calc(var(--sab) + 16px);
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-emerald-500/30">
+
+    <!-- Contenedor Principal (Optimizado para ancho de iPhone y centrado en pantallas grandes) -->
+    <div class="max-w-md mx-auto px-4 pt-3">
+
+        <!-- Cabecera Superior -->
+        <header class="flex items-center justify-between mb-4">
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Billetera USDT / USD</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Control de Gastos</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Botón Tema Claro/Oscuro -->
+                <button onclick="toggleTheme()" aria-label="Cambiar tema" class="p-2.5 rounded-full bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300/50 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 active:scale-95 transition">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+                <!-- Botón Guía Instalación iPhone -->
+                <button onclick="openModal('modal-guide')" aria-label="Cómo instalar en iPhone" class="p-2.5 rounded-full bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300/50 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 active:scale-95 transition">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </button>
+                <!-- Botón Respaldo y Ajustes -->
+                <button onclick="openModal('modal-backup')" aria-label="Respaldo y datos" class="p-2.5 rounded-full bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300/50 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 active:scale-95 transition">
+                    <i data-lucide="database-backup" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tarjeta Principal: Disponible Dinámico, Fijos y Barra de Progreso -->
+        <section class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-zinc-200/80 dark:border-zinc-800/80 mb-5">
+            
+            <!-- Fila Superior: Saldo Libre Real vs Disponible Total -->
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-0.5">Libre para el resto del mes</p>
+                    <div class="flex items-baseline gap-1">
+                        <span id="ui-free-balance" class="text-4xl font-extrabold tracking-tight text-emerald-500">$0.00</span>
+                        <span class="text-xs font-semibold text-zinc-400">USD</span>
+                    </div>
+                </div>
+
+                <!-- Botón Editar Disponible del Mes -->
+                <button onclick="openLimitModal()" class="flex flex-col items-end bg-zinc-100 dark:bg-zinc-800/90 hover:bg-zinc-200 dark:hover:bg-zinc-800 px-3 py-2 rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60 active:scale-95 transition">
+                    <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                        Tope / Disponible <i data-lucide="pencil" class="w-3 h-3 text-emerald-500"></i>
+                    </span>
+                    <span id="ui-total-limit" class="text-base font-bold text-zinc-900 dark:text-white">$260.00</span>
+                </button>
+            </div>
+
+            <!-- Barra de Progreso Apilada (Fijos + Variables vs Libre) -->
+            <div class="mb-3">
+                <div class="w-full h-3.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden flex p-0.5">
+                    <!-- Segmento Gastos Fijos -->
+                    <div id="bar-fixed" style="width: 26%" class="h-full bg-indigo-500 rounded-l-full transition-all duration-500" title="Gastos Fijos"></div>
+                    <!-- Segmento Gastos Variables -->
+                    <div id="bar-variable" style="width: 15%" class="h-full bg-emerald-500 transition-all duration-500" title="Gastos del día a día"></div>
+                </div>
+            </div>
+
+            <!-- Desglose Rápido (Fijos Comprometidos vs Gastado Variables) -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+                <!-- Botón Acceso a Gastos Fijos -->
+                <button onclick="openModal('modal-fixed')" class="flex items-center justify-between p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 active:scale-98 transition text-left">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Gastos Fijos</span>
+                        </div>
+                        <p id="ui-fixed-total" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">$70.00</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-400"></i>
+                </button>
+
+                <!-- Resumen Gastos Variables del Mes -->
+                <div class="flex items-center justify-between p-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/50 border border-zinc-200/50 dark:border-zinc-700/40">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="dot-variable" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Día a día</span>
+                        </div>
+                        <p id="ui-variable-total" class="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">$0.00</p>
+                    </div>
+                    <span id="ui-percent-used" class="text-xs font-semibold text-zinc-400">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Selector de Mes y Resumen por Rubros -->
+        <section class="mb-4">
+            <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-zinc-400"></i>
+                    <input type="month" id="month-selector" onchange="renderAll()" class="bg-transparent text-sm font-bold text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer">
+                </div>
+                <button onclick="openModal('modal-categories')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 active:scale-95 transition">
+                    <i data-lucide="tags" class="w-3.5 h-3.5"></i> Rubros
+                </button>
+            </div>
+
+            <!-- Tarjetas horizontales de resumen por categoría -->
+            <div id="category-summary-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <!-- Se llena dinámicamente con JS -->
+            </div>
+        </section>
+
+        <!-- Filtros de Historial -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-zinc-700 dark:text-zinc-300">Movimientos del mes</h2>
+                <span id="ui-tx-count" class="text-xs text-zinc-400">0 registros</span>
+            </div>
+
+            <!-- Píldoras de filtro por categoría -->
+            <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar mb-3">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Lista de Gastos -->
+            <div id="expense-list" class="space-y-2.5">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Botón Flotante Principal (FAB) para Agregar Gasto con una mano -->
+    <div class="fixed bottom-0 left-0 right-0 flex justify-center pointer-events-none z-30" style="padding-bottom: calc(var(--sab) + 12px);">
+        <button onclick="openExpenseModal()" class="pointer-events-auto flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3.5 rounded-full shadow-lg shadow-emerald-500/30 active:scale-95 transition">
+            <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+            <span>Registrar Gasto</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALES (Bottom Sheets estilo iOS)         -->
+    <!-- ========================================== -->
+
+    <!-- 1. MODAL: REGISTRAR / EDITAR GASTO VARIABLE -->
+    <div id="modal-expense" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-expense')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="expense-modal-title" class="text-lg font-bold">Nuevo Gasto ($)</h3>
+                <button onclick="closeModal('modal-expense')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="form-expense" onsubmit="saveExpense(event)" class="space-y-4">
+                <input type="hidden" id="expense-id">
+                
+                <!-- Monto Grande en USD -->
+                <div class="bg-zinc-100 dark:bg-zinc-800/80 p-4 rounded-2xl text-center">
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Monto en Dólares (USD / USDT)</label>
+                    <div class="flex items-center justify-center gap-1">
+                        <span class="text-3xl font-bold text-emerald-500">$</span>
+                        <input type="number" id="expense-amount" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal"
+                            class="w-40 bg-transparent text-4xl font-extrabold text-center focus:outline-none text-zinc-900 dark:text-white">
+                    </div>
+                </div>
+
+                <!-- Selector de Categoría (Botones táctiles) -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2">Categoría / Rubro</label>
+                    <div id="expense-category-grid" class="grid grid-cols-3 gap-2">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                    <input type="hidden" id="expense-category" required>
+                </div>
+
+                <!-- Nota y Fecha -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">Nota corta</label>
+                        <input type="text" id="expense-note" placeholder="Ej. Almuerzo, Uber..." required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-transparent focus:border-emerald-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">Fecha</label>
+                        <input type="date" id="expense-date" required
+                            class="w-full px-2.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-transparent focus:border-emerald-500 focus:outline-none text-xs font-medium">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-base shadow-md active:scale-98 transition">
+                    Guardar Gasto
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MODAL: EDITAR LÍMITE / DISPONIBLE DINÁMICO -->
+    <div id="modal-limit" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-limit')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-lg font-bold mb-1">Disponible / Tope del Mes</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Ajústalo cuando cambie la tasa del dólar o recibas un ingreso extra en USDT.</p>
+            
+            <form onsubmit="saveLimit(event)" class="space-y-4">
+                <div class="bg-zinc-100 dark:bg-zinc-800/80 p-4 rounded-2xl text-center">
+                    <div class="flex items-center justify-center gap-1">
+                        <span class="text-3xl font-bold text-emerald-500">$</span>
+                        <input type="number" id="input-limit" step="0.01" min="0" required inputmode="decimal"
+                            class="w-44 bg-transparent text-4xl font-extrabold text-center focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Atajos rápidos para sumar/restar al disponible -->
+                <div class="flex justify-center gap-2">
+                    <button type="button" onclick="adjustLimit(-10)" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-rose-500 active:scale-95">-$10</button>
+                    <button type="button" onclick="adjustLimit(10)" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-emerald-500 active:scale-95">+$10</button>
+                    <button type="button" onclick="adjustLimit(20)" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-emerald-500 active:scale-95">+$20</button>
+                    <button type="button" onclick="adjustLimit(50)" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-emerald-500 active:scale-95">+$50</button>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-bold active:scale-98 transition">
+                    Actualizar Disponible
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. MODAL: GESTIÓN DE GASTOS FIJOS MENSUALES -->
+    <div id="modal-fixed" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-fixed')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 max-h-[85vh] flex flex-col">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex justify-between items-center mb-1 shrink-0">
+                <h3 class="text-lg font-bold">Gastos Fijos Mensuales</h3>
+                <button onclick="closeModal('modal-fixed')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3 shrink-0">
+                Se descuentan automáticamente de tu disponible para que sepas cuánto tienes realmente libre. Marca el check cuando ya los pagues.
+            </p>
+
+            <!-- Lista de Gastos Fijos -->
+            <div id="fixed-list" class="space-y-2 overflow-y-auto flex-1 pr-1 mb-4">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Formulario agregar nuevo gasto fijo -->
+            <form onsubmit="addFixedExpense(event)" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 shrink-0">
+                <div class="flex gap-2">
+                    <input type="text" id="new-fixed-name" placeholder="Ej. Fibra óptica, Gym..." required
+                        class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input type="number" id="new-fixed-amount" step="0.01" min="0.1" placeholder="$ Monto" required inputmode="decimal"
+                        class="w-24 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-bold text-sm active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. MODAL: GESTOR DE CATEGORÍAS / RUBROS -->
+    <div id="modal-categories" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-categories')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800 max-h-[85vh] flex flex-col">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex justify-between items-center mb-3 shrink-0">
+                <h3 class="text-lg font-bold">Rubros / Categorías</h3>
+                <button onclick="closeModal('modal-categories')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="categories-manage-list" class="space-y-2 overflow-y-auto flex-1 mb-4">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Agregar nueva categoría -->
+            <form onsubmit="addCategory(event)" class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 shrink-0">
+                <div class="flex gap-2">
+                    <input type="text" id="new-cat-emoji" placeholder="🍔" maxlength="2" value="📦" required
+                        class="w-14 text-center text-xl py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 focus:outline-none">
+                    <input type="text" id="new-cat-name" placeholder="Nuevo rubro (ej. Moto, Salud)" required
+                        class="flex-1 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none">
+                    <select id="new-cat-color" class="px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none">
+                        <option value="emerald">Verde</option>
+                        <option value="amber">Amarillo</option>
+                        <option value="rose">Rojo/Rosa</option>
+                        <option value="sky">Azul</option>
+                        <option value="purple">Morado</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm active:scale-98">
+                    Agregar Rubro
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. MODAL: RESPALDO Y EXPORTACIÓN -->
+    <div id="modal-backup" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-backup')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-bold">Respaldo y Exportación</h3>
+                <button onclick="closeModal('modal-backup')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
+                Tus datos viven de forma privada en tu iPhone. Descarga un respaldo periódicamente para guardar una copia en iCloud Drive o WhatsApp.
+            </p>
+
+            <div class="space-y-3">
+                <!-- Exportar Respaldo Completo JSON -->
+                <button onclick="exportJSON()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-left active:scale-98 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-500 text-white">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Descargar Respaldo Completo (.JSON)</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Guarda todo: historial, fijos, rubros y tope</p>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Exportar Excel / CSV -->
+                <button onclick="exportCSV()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700/70 text-left active:scale-98 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-zinc-700 text-white">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Exportar a Excel / Numbers (.CSV)</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Tabla con todos tus gastos registrados</p>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Restaurar Respaldo JSON -->
+                <label class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700/70 text-left cursor-pointer active:scale-98 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-indigo-500 text-white">
+                            <i data-lucide="upload" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Restaurar desde Respaldo (.JSON)</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Recupera tus datos desde un archivo guardado</p>
+                        </div>
+                    </div>
+                    <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MODAL: GUÍA DE INSTALACIÓN EN IPHONE -->
+    <div id="modal-guide" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeModal('modal-guide')" class="modal-backdrop fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="modal-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl p-5 border-t border-zinc-200 dark:border-zinc-800">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-lg font-bold">Instalar como App en iPhone</h3>
+                <button onclick="closeModal('modal-guide')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <ol class="space-y-3 text-sm text-zinc-600 dark:text-zinc-300 mb-5">
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 font-bold flex items-center justify-center shrink-0 text-xs">1</span>
+                    <span>Abre esta página en el navegador <strong>Safari</strong> de tu iPhone.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+                    <span>Toca el botón <strong>Compartir</strong> <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-xs"><i data-lucide="share" class="w-3.5 h-3.5"></i></span> en la barra inferior de Safari.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 font-bold flex items-center justify-center shrink-0 text-xs">3</span>
+                    <span>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong> (Add to Home Screen).</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 font-bold flex items-center justify-center shrink-0 text-xs">4</span>
+                    <span>Toca <strong>Agregar</strong> arriba a la derecha. ¡Listo! Se abrirá a pantalla completa y funcionará incluso sin internet.</span>
+                </li>
+            </ol>
+
+            <button onclick="closeModal('modal-guide')" class="w-full py-3 rounded-2xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-bold text-sm">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notificación Flotante (Reemplazo elegante de alert) -->
+    <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div id="toast-msg" class="px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold shadow-xl flex items-center gap-2">
+            <span>Guardado</span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN (JS)               -->
+    <!-- ========================================== -->
+    <script>
+        // Clave principal de almacenamiento local
+        const STORAGE_KEY = 'gastos_usd_pwa_v1';
+
+        // Estado inicial por defecto
+        const defaultState = {
+            monthlyLimit: 260.00,
+            categories: [
+                { id: 'cat_comida', name: 'Comida', emoji: '🍔', color: 'amber' },
+                { id: 'cat_compras', name: 'Compras', emoji: '🛍️', color: 'sky' },
+                { id: 'cat_salidas', name: 'Salidas', emoji: '🍻', color: 'purple' }
+            ],
+            fixedExpenses: [
+                { id: 'fix_1', name: 'Internet / Fibra', amount: 35.00, paid: false },
+                { id: 'fix_2', name: 'Plan Celular / Datos', amount: 15.00, paid: true },
+                { id: 'fix_3', name: 'Suscripciones / Varios', amount: 20.00, paid: false }
+            ],
+            expenses: []
+        };
+
+        let appState = loadState();
+        let activeFilterCategory = 'ALL';
+
+        // Mapa de estilos Tailwind por color de categoría
+        const colorStyles = {
+            emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30' },
+            amber:   { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-400',     border: 'border-amber-500/30' },
+            rose:    { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-400',       border: 'border-rose-500/30' },
+            sky:     { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-400',         border: 'border-sky-500/30' },
+            purple:  { bg: 'bg-purple-500/15',  text: 'text-purple-600 dark:text-purple-400',   border: 'border-purple-500/30' }
+        };
+
+        // Cargar estado desde LocalStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error("Error cargando datos:", e);
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        // Guardar estado en LocalStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast("⚠️ Error al guardar localmente");
+            }
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            // Establecer mes actual en el selector (YYYY-MM)
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('month-selector').value = `${yyyy}-${mm}`;
+
+            // Cargar preferencia de tema
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('meta-theme-color').setAttribute('content', '#fafafa');
+            }
+
+            renderAll();
+            lucide.createIcons();
+        });
+
+        // Formatear dinero USD
+        function formatUSD(num) {
+            return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Mostrar notificación tipo Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2400);
+        }
+
+        // Cambiar tema Claro / Oscuro
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090b' : '#fafafa');
+        }
+
+        // Control de Modales
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'modal-fixed') renderFixedList();
+            if (id === 'modal-categories') renderCategoriesManage();
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ==========================================
+        // RENDERIZADO PRINCIPAL Y CÁLCULOS
+        // ==========================================
+        function renderAll() {
+            const selectedMonth = document.getElementById('month-selector').value; // "YYYY-MM"
+            
+            // Filtrar gastos variables del mes seleccionado
+            const monthExpenses = appState.expenses
+                .filter(exp => exp.date.startsWith(selectedMonth))
+                .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id.localeCompare(a.id));
+
+            // Totales
+            const totalLimit = Number(appState.monthlyLimit) || 0;
+            const totalFixed = appState.fixedExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalVariable = monthExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const freeBalance = totalLimit - totalFixed - totalVariable;
+
+            // Actualizar Textos de Cabecera
+            document.getElementById('ui-total-limit').textContent = formatUSD(totalLimit);
+            document.getElementById('ui-fixed-total').textContent = formatUSD(totalFixed);
+            document.getElementById('ui-variable-total').textContent = formatUSD(totalVariable);
+            
+            const freeEl = document.getElementById('ui-free-balance');
+            freeEl.textContent = formatUSD(freeBalance);
+
+            // Color dinámico del saldo libre (Verde -> Amarillo -> Rojo)
+            const freeRatio = totalLimit > 0 ? (freeBalance / totalLimit) : 0;
+            freeEl.classList.remove('text-emerald-500', 'text-amber-500', 'text-rose-500');
+            const dotVar = document.getElementById('dot-variable');
+            const barVar = document.getElementById('bar-variable');
+            dotVar.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500');
+            barVar.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500');
+
+            if (freeBalance < 0 || freeRatio <= 0.15) {
+                freeEl.classList.add('text-rose-500');
+                dotVar.classList.add('bg-rose-500');
+                barVar.classList.add('bg-rose-500');
+            } else if (freeRatio <= 0.35) {
+                freeEl.classList.add('text-amber-500');
+                dotVar.classList.add('bg-amber-500');
+                barVar.classList.add('bg-amber-500');
+            } else {
+                freeEl.classList.add('text-emerald-500');
+                dotVar.classList.add('bg-emerald-500');
+                barVar.classList.add('bg-emerald-500');
+            }
+
+            // Porcentajes de barra de progreso
+            const fixedPct = totalLimit > 0 ? Math.min(100, (totalFixed / totalLimit) * 100) : 0;
+            const varPct = totalLimit > 0 ? Math.min(100 - fixedPct, (totalVariable / totalLimit) * 100) : 0;
+            const totalUsedPct = totalLimit > 0 ? Math.round(((totalFixed + totalVariable) / totalLimit) * 100) : 0;
+
+            document.getElementById('bar-fixed').style.width = `${fixedPct}%`;
+            document.getElementById('bar-variable').style.width = `${varPct}%`;
+            document.getElementById('ui-percent-used').textContent = `${totalUsedPct}% usado`;
+
+            renderCategorySummary(monthExpenses);
+            renderCategoryFilters();
+            renderExpenseList(monthExpenses);
+            lucide.createIcons();
+        }
+
+        // Renderizar tarjetas de resumen por rubro
+        function renderCategorySummary(monthExpenses) {
+            const container = document.getElementById('category-summary-list');
+            container.innerHTML = appState.categories.map(cat => {
+                const sum = monthExpenses
+                    .filter(e => e.categoryId === cat.id)
+                    .reduce((acc, e) => acc + Number(e.amount), 0);
+                const style = colorStyles[cat.color] || colorStyles.emerald;
+
+                return `
+                    <div class="shrink-0 min-w-[115px] p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="text-base">${cat.emoji}</span>
+                            <span class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 truncate">${cat.name}</span>
+                        </div>
+                        <p class="text-sm font-extrabold ${style.text}">${formatUSD(sum)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Renderizar píldoras de filtro
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            let html = `
+                <button onclick="setFilter('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeFilterCategory === 'ALL' ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'bg-zinc-200/70 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'}">
+                    Todos
+                </button>
+            `;
+            appState.categories.forEach(cat => {
+                const active = activeFilterCategory === cat.id;
+                html += `
+                    <button onclick="setFilter('${cat.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'bg-zinc-200/70 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'}">
+                        <span>${cat.emoji}</span><span>${cat.name}</span>
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function setFilter(catId) {
+            activeFilterCategory = catId;
+            renderAll();
+        }
+
+        // Renderizar historial de gastos
+        function renderExpenseList(monthExpenses) {
+            const filtered = activeFilterCategory === 'ALL' 
+                ? monthExpenses 
+                : monthExpenses.filter(e => e.categoryId === activeFilterCategory);
+
+            document.getElementById('ui-tx-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
+            const listEl = document.getElementById('expense-list');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-3xl bg-white/50 dark:bg-zinc-900/40 border border-dashed border-zinc-300 dark:border-zinc-800">
+                        <p class="text-2xl mb-1">💸</p>
+                        <p class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Sin gastos registrados aquí</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">Toca "Registrar Gasto" abajo para anotar uno.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(exp => {
+                const cat = appState.categories.find(c => c.id === exp.categoryId) || { name: 'Otro', emoji: '📌', color: 'emerald' };
+                const style = colorStyles[cat.color] || colorStyles.emerald;
+                const dateObj = new Date(exp.date + 'T12:00:00');
+                const formattedDate = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+                return `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl ${style.bg} flex items-center justify-center text-lg shrink-0">
+                                ${cat.emoji}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHTML(exp.note)}</p>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">${cat.name} • ${formattedDate}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 ml-2">
+                            <span class="text-sm font-extrabold text-zinc-900 dark:text-white">-${formatUSD(exp.amount)}</span>
+                            <button onclick="openExpenseModal('${exp.id}')" aria-label="Editar" class="p-1.5 text-zinc-400 hover:text-emerald-500">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteExpense('${exp.id}')" aria-label="Eliminar" class="p-1.5 text-zinc-400 hover:text-rose-500">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // GESTIÓN DE GASTOS VARIABLES
+        // ==========================================
+        function openExpenseModal(expenseId = null) {
+            const form = document.getElementById('form-expense');
+            form.reset();
+            
+            // Renderizar selector visual de categorías
+            const grid = document.getElementById('expense-category-grid');
+            grid.innerHTML = appState.categories.map(cat => `
+                <button type="button" onclick="selectExpenseCategory('${cat.id}')" data-cat-btn="${cat.id}"
+                    class="cat-select-btn flex flex-col items-center justify-center p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 transition active:scale-95">
+                    <span class="text-xl mb-0.5">${cat.emoji}</span>
+                    <span class="text-xs font-semibold truncate max-w-full">${cat.name}</span>
+                </button>
+            `).join('');
+
+            if (expenseId) {
+                const exp = appState.expenses.find(e => e.id === expenseId);
+                if (exp) {
+                    document.getElementById('expense-modal-title').textContent = 'Editar Gasto ($)';
+                    document.getElementById('expense-id').value = exp.id;
+                    document.getElementById('expense-amount').value = exp.amount;
+                    document.getElementById('expense-note').value = exp.note;
+                    document.getElementById('expense-date').value = exp.date;
+                    selectExpenseCategory(exp.categoryId);
+                }
+            } else {
+                document.getElementById('expense-modal-title').textContent = 'Nuevo Gasto ($)';
+                document.getElementById('expense-id').value = '';
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('expense-date').value = today;
+                if (appState.categories.length > 0) {
+                    selectExpenseCategory(appState.categories[0].id);
+                }
+            }
+
+            openModal('modal-expense');
+            setTimeout(() => document.getElementById('expense-amount').focus(), 150);
+        }
+
+        function selectExpenseCategory(catId) {
+            document.getElementById('expense-category').value = catId;
+            document.querySelectorAll('.cat-select-btn').forEach(btn => {
+                if (btn.dataset.catBtn === catId) {
+                    btn.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-500/10');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-500/10');
+                }
+            });
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const id = document.getElementById('expense-id').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const categoryId = document.getElementById('expense-category').value;
+            const note = document.getElementById('expense-note').value.trim();
+            const date = document.getElementById('expense-date').value;
+
+            if (!amount || amount <= 0 || !categoryId) return;
+
+            if (id) {
+                const idx = appState.expenses.findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    appState.expenses[idx] = { id, amount, categoryId, note, date };
+                    showToast("✅ Gasto actualizado");
+                }
+            } else {
+                appState.expenses.push({
+                    id: 'exp_' + Date.now(),
+                    amount,
+                    categoryId,
+                    note,
+                    date
+                });
+                showToast("✅ Gasto registrado");
+            }
+
+            saveState();
+            closeModal('modal-expense');
+            renderAll();
+        }
+
+        function deleteExpense(id) {
+            appState.expenses = appState.expenses.filter(e => e.id !== id);
+            saveState();
+            renderAll();
+            showToast("🗑️ Gasto eliminado");
+        }
+
+        // ==========================================
+        // GESTIÓN DE DISPONIBLE / LÍMITE DINÁMICO
+        // ==========================================
+        function openLimitModal() {
+            document.getElementById('input-limit').value = appState.monthlyLimit;
+            openModal('modal-limit');
+        }
+
+        function adjustLimit(delta) {
+            const input = document.getElementById('input-limit');
+            const current = parseFloat(input.value) || 0;
+            input.value = Math.max(0, current + delta).toFixed(2);
+        }
+
+        function saveLimit(e) {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('input-limit').value);
+            if (isNaN(val) || val < 0) return;
+            appState.monthlyLimit = val;
+            saveState();
+            closeModal('modal-limit');
+            renderAll();
+            showToast("💰 Disponible actualizado");
+        }
+
+        // ==========================================
+        // GESTIÓN DE GASTOS FIJOS MENSUALES
+        // ==========================================
+        function renderFixedList() {
+            const container = document.getElementById('fixed-list');
+            if (appState.fixedExpenses.length === 0) {
+                container.innerHTML = `<p class="text-xs text-center text-zinc-400 py-6">No tienes gastos fijos configurados.</p>`;
+                return;
+            }
+
+            container.innerHTML = appState.fixedExpenses.map(item => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/70">
+                    <button type="button" onclick="toggleFixedPaid('${item.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                        <div class="w-5 h-5 rounded-md flex items-center justify-center border ${item.paid ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-zinc-400 dark:border-zinc-600'}">
+                            ${item.paid ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold truncate ${item.paid ? 'line-through text-zinc-400' : ''}">${escapeHTML(item.name)}</p>
+                            <span class="text-[11px] ${item.paid ? 'text-emerald-500 font-semibold' : 'text-zinc-400'}">${item.paid ? 'Pagado este mes' : 'Pendiente por pagar'}</span>
+                        </div>
+                    </button>
+                    <div class="flex items-center gap-2 ml-2">
+                        <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${formatUSD(item.amount)}</span>
+                        <button type="button" onclick="deleteFixed('${item.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleFixedPaid(id) {
+            const item = appState.fixedExpenses.find(f => f.id === id);
+            if (item) {
+                item.paid = !item.paid;
+                saveState();
+                renderFixedList();
+            }
+        }
+
+        function addFixedExpense(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-fixed-name').value.trim();
+            const amount = parseFloat(document.getElementById('new-fixed-amount').value);
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            appState.fixedExpenses.push({
+                id: 'fix_' + Date.now(),
+                name,
+                amount,
+                paid: false
+            });
+
+            document.getElementById('new-fixed-name').value = '';
+            document.getElementById('new-fixed-amount').value = '';
+            saveState();
+            renderFixedList();
+            renderAll();
+            showToast("📌 Gasto fijo agregado");
+        }
+
+        function deleteFixed(id) {
+            appState.fixedExpenses = appState.fixedExpenses.filter(f => f.id !== id);
+            saveState();
+            renderFixedList();
+            renderAll();
+        }
+
+        // ==========================================
+        // GESTIÓN DE CATEGORÍAS / RUBROS
+        // ==========================================
+        function renderCategoriesManage() {
+            const container = document.getElementById('categories-manage-list');
+            container.innerHTML = appState.categories.map(cat => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${cat.emoji}</span>
+                        <span class="text-sm font-bold">${escapeHTML(cat.name)}</span>
+                    </div>
+                    ${appState.categories.length > 1 ? `
+                        <button type="button" onclick="deleteCategory('${cat.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : '<span class="text-[11px] text-zinc-400">Mínimo 1</span>'}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addCategory(e) {
+            e.preventDefault();
+            const emoji = document.getElementById('new-cat-emoji').value.trim() || '📦';
+            const name = document.getElementById('new-cat-name').value.trim();
+            const color = document.getElementById('new-cat-color').value;
+            if (!name) return;
+
+            appState.categories.push({
+                id: 'cat_' + Date.now(),
+                name,
+                emoji,
+                color
+            });
+
+            document.getElementById('new-cat-name').value = '';
+            saveState();
+            renderCategoriesManage();
+            renderAll();
+            showToast("🏷️ Rubro agregado");
+        }
+
+        function deleteCategory(id) {
+            if (appState.categories.length <= 1) return;
+            appState.categories = appState.categories.filter(c => c.id !== id);
+            if (activeFilterCategory === id) activeFilterCategory = 'ALL';
+            saveState();
+            renderCategoriesManage();
+            renderAll();
+        }
+
+        // ==========================================
+        // RESPALDO Y EXPORTACIÓN (JSON / CSV)
+        // ==========================================
+        function exportJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const dateTag = new Date().toISOString().split('T')[0];
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `respaldo-gastos-usd-${dateTag}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("📥 Respaldo JSON descargado");
+        }
+
+        function exportCSV() {
+            const headers = ['Fecha', 'Categoria', 'Nota', 'Monto_USD'];
+            const rows = appState.expenses.map(exp => {
+                const cat = appState.categories.find(c => c.id === exp.categoryId)?.name || 'Sin categoria';
+                const safeNote = `"${(exp.note || '').replace(/"/g, '""')}"`;
+                return [exp.date, `"${cat}"`, safeNote, Number(exp.amount).toFixed(2)].join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const dateTag = new Date().toISOString().split('T')[0];
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gastos-usd-${dateTag}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("📊 Archivo Excel/CSV descargado");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed.monthlyLimit !== 'undefined' && Array.isArray(parsed.expenses)) {
+                        appState = parsed;
+                        saveState();
+                        renderAll();
+                        closeModal('modal-backup');
+                        showToast("✅ Datos restaurados con éxito");
+                    } else {
+                        showToast("❌ Archivo de respaldo inválido");
+                    }
+                } catch (err) {
+                    showToast("❌ Error al leer el archivo");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Utilidad para sanitizar texto
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
